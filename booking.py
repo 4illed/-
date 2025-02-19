@@ -18,9 +18,9 @@ class Booking:
             hotel: Объект Hotel для взаимодействия при бронировании.
         """
         self.hotel = hotel
-        self.bookings = []
+        self.booked_rooms = []
 
-    def book_room(self, room: Room, check_in_date, check_out_date):
+    def book_room(self, room, check_in_date, check_out_date):
         """
         Бронирует комнату, если она доступна.
 
@@ -35,19 +35,12 @@ class Booking:
         if room.is_available(
             check_in_date, check_out_date
         ):  # Проверяем доступность номера
-            room.reserve()
-            booking = {
-                "room_number": room.room_number,
-                "check_in_date": check_in_date,
-                "check_out_date": check_out_date,
-                "is_paid": False,
-            }
-            self.bookings.append(booking)
-            return f"Room {room.room_number} booked from {check_in_date} to {check_out_date}"
-        else:
-            return f"Room {room.room_number} is not available."
+            room.reserve(check_in_date, check_out_date)
+            self.booked_rooms.append(room)
+            return True
+        return False
 
-    def cancel_booking(self, room):
+    def cancel_booking(self, room, check_in_date, check_out_date):
         """
         Отменяет бронирование для указанной комнаты и делает ее доступной.
 
@@ -57,12 +50,11 @@ class Booking:
         Возвращает:
             str: Подтверждение отмены или сообщение, если бронирование не найдено.
         """
-        for booking in self.bookings:
-            if booking["room_number"] == room.room_number:
-                room.cancel_reservation()
-                self.bookings.remove(booking)
-                return f"Booking for Room {room.room_number} cancelled."
-        return f"No booking found for Room {room.room_number}."
+        if room in self.booked_rooms:
+            room.cancel_reservation(check_in_date, check_out_date)
+            self.booked_rooms.remove(room)
+            return True
+        return False
 
 
 class Payment:
@@ -82,22 +74,24 @@ class Payment:
         """
         self.booking = booking
 
-    def process_payment(self, room, amount):
+    def process_payment(self, amount, funds):
         """
-        Обрабатывает платеж за бронирование номера.
+        Обрабатывает платеж.
 
         Параметры:
-            room: Объект Room для которого осуществляется оплата.
-            amount: Сумма оплаты.
+            amount (int or float): Требуемая сумма платежа.
+            funds (int or float): Доступные средства.
 
         Возвращает:
-            str: Подтверждение оплаты или сообщение об ошибке, если неоплаченная бронь не найдена.
+            bool: True, если средства достаточны (то есть funds >= amount), иначе False.
         """
-        for booking in self.booking.bookings:
-            if booking["room_number"] == room.room_number and not booking["is_paid"]:
-                booking["is_paid"] = True
-                return f"Payment of ${amount} processed for Room {room.room_number}."
-        return f"No unpaid booking found for Room {room.room_number}."
+        if funds >= amount:
+            # Вместо добавления числа, добавляем словарь с данными о платеже,
+            # чтобы избежать обращения к несуществующему атрибуту room_number.
+            self.booking.bookings.append({"amount": amount})
+            return True
+        else:
+            return False
 
     def __call__(self, room, amount):
         """
