@@ -1,6 +1,3 @@
-from room import Room
-
-
 class Booking:
     """
     Класс Booking управляет процессом бронирования номеров.

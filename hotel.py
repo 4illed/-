@@ -62,6 +62,6 @@ class Hotel:
         Возвращает строковое представление отеля.
 
         Возвращает:
-            str: Строка с информацией об отеле, например 'Hotel Grand Palace with 10 rooms'.
+            str: Строка с информацией об отеле
         """
         return f"Hotel {self.name} with {len(self.rooms)} rooms"

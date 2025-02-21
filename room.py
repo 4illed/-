@@ -35,7 +35,8 @@ class Room:
             check_out_date (str): Дата выезда в формате 'd-m-Y'.
 
         Возвращает:
-            list[str]: Список дат в формате 'd-m-Y' начиная с даты заезда и до дня перед датой выезда.
+            list[str]: Список дат в формате 'd-m-Y' начиная с даты заезда
+            и до дня перед датой выезда.
         """
         start = datetime.strptime(check_in_date, "%d-%m-%Y")
         end = datetime.strptime(check_out_date, "%d-%m-%Y")
@@ -55,7 +56,8 @@ class Room:
             check_out_date (str): Дата выезда в формате 'd-m-Y'.
 
         Возвращает:
-            bool: True если ни одна из дат бронирования не пересекается с забронированными датами, иначе False.
+            bool: True если ни одна из дат бронирования
+            не пересекается с забронированными датами, иначе False.
         """
         desired_dates = self._get_date_range(check_in_date, check_out_date)
         for date in desired_dates:
@@ -94,7 +96,8 @@ class Room:
         Возвращает:
             str: Информация о номере, например
                 'Room 101 (Standard) - $100.0/night - Available'
-                или 'Room 101 (Standard) - $100.0/night - Booked on: 10-10-2023, 11-10-2023'
+                или 'Room 101 (Standard) - $100.0/
+                night - Booked on: 10-10-2023, 11-10-2023'
         """
         if not self.bookings:
             status = "Available"
@@ -104,4 +107,7 @@ class Room:
                 set(self.bookings), key=lambda d: datetime.strptime(d, "%d-%m-%Y")
             )
             status = "Booked on: " + ", ".join(booked_dates)
-        return f"Room {self.room_number} ({self.room_type}) - ${self.price_per_night}/night - {status}"
+        return (
+            f"Room {self.room_number} ({self.room_type}) - "
+            f"${self.price_per_night}/night - {status}"
+        )
